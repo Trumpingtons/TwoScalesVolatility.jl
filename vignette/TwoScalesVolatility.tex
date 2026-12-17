@@ -1,34 +1,43 @@
 % Pollis New Methods: two-scales realized volatility (Zhang, Mykland and Aït-Sahalia) — draft 1 (11 November 2026)
-% Compile with: latexmk -pdf TwoScalesVolatility.tex && latexmk -c
-\input{newmethods_style}
-\renewcommand{\nmdate}{11 November 2026}
+% Compile with: tectonic TwoScalesVolatility.tex
+\documentclass{pollis}
+\title{Two-Scales Realized Volatility}
+\subtitle{Can a day's variance be measured from every tick when each price carries noise? Zhang, Mykland and A\"{\i}t-Sahalia
+   (2005), reproduced by simulation.}
+\kicker{High-Frequency Volatility}
+\series{New Methods}
+\author{2026 Antonio Saragga Seabra}
+\date{Draft, 11 November 2026}
+\license{\href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}}
+\contact{contact@pollis.org}
+\credit{Methods written and tested with Claude Code (Anthropic) in Pollis, from the published papers and their data.}
+
+\setcounter{secnumdepth}{0}
 
 \begin{document}
 
-\nmhead{High-Frequency Volatility}
-  {Two-Scales Realized Volatility}
-  {Can a day's variance be measured from every tick when each price carries noise? Zhang, Mykland and A\"{\i}t-Sahalia
-   (2005), reproduced by simulation.}
+\maketitle
 
-\factsheet
-  {\nmcite{zma2005}{Zhang, Mykland and A\"{\i}t-Sahalia (2005)}, \emph{Journal of the American Statistical Association}:
-   Table~2 (p.\,1405), five estimators on 25,000 simulated days of the model of \nmcite{heston1993}{Heston (1993)}; no
-   data. Also a known volatility, and \fn{rTSCov} of the R package highfrequency 1.0.3.}
-  {the two-scales estimator as the article writes it, on variances. HighFrequencyCovariance.jl
-   (\nmcite{bk2022}{Baumann and Klymak 2022}) has a two-scales volatility, with the correction applied to volatilities.}
-  {\menupath{Extend \gt Finance \gt High-Frequency Analysis \gt High-Frequency Volatility}: \emph{Two-Scales Volatility
-   and the Noise} (\fn{tutorial-02-two-scales.ipynb}), with the Finance Toolbox}
-  {43 of the 45 values of Table~2 tested: the 4 the theory gives, 3 to every printed digit and 1 off by one in the last;
-   the 39 simulated, all within noise. The R package to $3.4\times10^{-6}$.}
+\begin{factsheet}
+\fact{Tested against}{\nmcite{zma2005}{Zhang, Mykland and A\"{\i}t-Sahalia (2005)}, \emph{Journal of the American Statistical Association}:
+  Table~2 (p.\,1405), five estimators on 25,000 simulated days of the model of \nmcite{heston1993}{Heston (1993)}; no
+  data. Also a known volatility, and \fn{rTSCov} of the R package highfrequency 1.0.3.}
+\fact{Missing in Julia}{the two-scales estimator as the article writes it, on variances. HighFrequencyCovariance.jl
+  (\nmcite{bk2022}{Baumann and Klymak 2022}) has a two-scales volatility, with the correction applied to volatilities.}
+\fact{Notebook}{\menupath{Extend \gt Finance \gt High-Frequency Analysis \gt High-Frequency Volatility}: \emph{Two-Scales Volatility
+  and the Noise} (\fn{tutorial-02-two-scales.ipynb}), with the Finance Toolbox}
+\fact{Result}{43 of the 45 values of Table~2 tested: the 4 the theory gives, 3 to every printed digit and 1 off by one in the last;
+  the 39 simulated, all within noise. The R package to $3.4\times10^{-6}$.}
+\end{factsheet}
 
-\nmsection{The problem}
+\section{The problem}
 The sum of a day's squared returns estimates its integrated variance $\langle X,X\rangle_T=\int_0^T\sigma_t^2\,dt$
 when prices carry no error. With noise, $Y_{t_i}=X_{t_i}+\varepsilon_{t_i}$, it grows like $2n\,E\varepsilon^2$ with
 the $n$ returns: every second, it measures the noise. Five-minute returns throw most of the data away and keep a bias;
 the article combines two time scales to remove it with all the data. Its Table~2 is a Monte Carlo study, so the test is
 statistical: a Julia mean over simulated days, with its standard error, against the printed one.
 
-\nmsection{The method}
+\section{The method}
 Table~2 ranks five estimators: every tick, $[Y,Y]^{(\mathrm{all})}$ (fifth-best); every five minutes (fourth-best);
 sparse returns at the optimal step (third-best); the average $[Y,Y]^{(\mathrm{avg})}$ of the realized variances of $K$
 regular sub-grids, equation~(32) (second-best); and the two-scales estimator (first-best), equations~(55) and~(64):
@@ -45,7 +54,7 @@ $\kappa=5$, $\alpha=0.04$, $\gamma=0.5$, $\rho=-0.5$, noise of standard deviatio
 day of $T=1/252$ years), \fn{simulate\_day} draws a day by the Euler scheme, and \fn{table2} returns Table~2 as a
 $9\times5$ matrix, \fn{monte\_carlo\_table2} with its standard errors.
 
-\nmsection{What the tests show}
+\section{What the tests show}
 A simulated value is \emph{within noise} when the gap beyond the rounding of the printed value is under 3 standard
 errors of the difference of two runs, as Pollis compares random values.
 \begin{valuetable}{@{}lXl@{}}
@@ -56,7 +65,7 @@ Known volatility & 1\% a day, noise 0 to 20 bp, 400 days: 8 means & all within 3
 R highfrequency & \fn{rTSCov} on 4 days, 5 to 20 bp & to $3.4\times10^{-6}$\\
 \end{valuetable}
 
-\nmsub{Where they differ}
+\subsection{Where they differ}
 \begin{itemize}
   \item \textbf{Theory:} the fifth-best asymptotic RMSE is $\sqrt{0.0117^2+1.787\times10^{-8}}=0.0117008$, which
     rounds to 1.1701e-2; the article prints 1.1700e-2.
@@ -70,7 +79,7 @@ R highfrequency & \fn{rTSCov} on 4 days, 5 to 20 bp & to $3.4\times10^{-6}$\\
     $\bar n/n$: $2.1\times10^{-7}$ to $3.4\times10^{-6}$ apart, under the $10^{-5}$ tested.
 \end{itemize}
 
-\nmsection{Table 2}
+\section{Table 2}
 Published above Julia (25,000 days); in bold the cells the theory gives, in grey the two not tested.
 {\footnotesize
 \begin{valuetable}{@{}Xlrrrrrr@{}}
@@ -95,22 +104,22 @@ Relative RMSE & Published & {\color{soft}340} & 1.24 & .37 & .28 & .065 & \\
  & Julia & {\color{soft}395} & 1.19 & .37 & .28 & .065 & 0.13\\
 \end{valuetable}}
 
-\nmsection{The ranking, reproduced}
+\section{The ranking, reproduced}
 Every tick, without correction, misses by 181 times the variance it estimates; five-minute returns by 1.19 times in
 relative RMSE; the two-scales estimator by .065, as published, using every tick. The averaged estimator alone keeps a
 bias of .15, which the fast scale removes.
 
-\nmsection{Four things the article does not say}
+\section{Four things the article does not say}
 The variance starts from its stationary Gamma law (shape 1.6, scale 0.025), which the five-minute asymptotic variance
 fits (1.4280e-9 against 1.4409e-9 printed). Each day is tuned with its own quarticity and the true noise variance. The
 sparse and averaged estimators cover the whole day, as the small-sample biases show. Variances are taken within
 $50\times5$ bins of the days, by integrated variance and then quarticity.
 
-\nmsection{Still open}
+\section{Still open}
 Figures~1 and~2 are not reproduced. Whether the optimal estimators are tuned with true or estimated values is not said;
 the true ones are used here.
 
-\nmsection{Further considerations}
+\section{Further considerations}
 \begin{itemize}
   \item \textbf{A limit.} The noise is independent of the price and from tick to tick, the prices equally spaced; a
     jump in the day enters the estimate.
@@ -119,12 +128,12 @@ the true ones are used here.
     in HighFrequencyCovariance.jl.
 \end{itemize}
 
-\nmsection{References}
+\section{References}
 {\footnotesize
 \nmref{zma2005}{Zhang, L., Mykland, P. A. and A\"{\i}t-Sahalia, Y. (2005). A tale of two time scales: determining integrated volatility with noisy high-frequency data. \emph{Journal of the American Statistical Association} 100(472), 1394--1411. \nmdoi{10.1198/016214505000000169}}
 \nmref{bk2022}{Baumann, S. and Klymak, M. (2022). HighFrequencyCovariance: a Julia package for estimating covariance matrices using high frequency financial data. \emph{Journal of Statistical Software} 103(14). \nmdoi{10.18637/jss.v103.i14}}
 \nmref{heston1993}{Heston, S. L. (1993). A closed-form solution for options with stochastic volatility with applications to bond and currency options. \emph{Review of Financial Studies} 6(2), 327--343. \nmdoi{10.1093/rfs/6.2.327}}
 }
 
-\nmcredit
+\makecredit
 \end{document}
